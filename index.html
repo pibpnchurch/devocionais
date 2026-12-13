@@ -95,7 +95,21 @@
   </a>
 </main>
 
+<!-- Estatísticas: troque SEUCODIGO pelo código que você criar em goatcounter.com -->
+<script data-goatcounter="https://pibportonovo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
 <script>
+  // Registra um evento (play do áudio, clique no Instagram) sem quebrar o site se o contador estiver bloqueado
+  function registrar(nome, titulo) {
+    try {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: nome, title: titulo, event: true });
+      }
+    } catch (e) {}
+  }
+  let jaContouPlay = false;
+  document.querySelector('.insta').addEventListener('click', () => registrar('clique-instagram', 'Clique no Instagram'));
+
   const audio = document.getElementById('audio');
   const btn = document.getElementById('btn');
   const prog = document.getElementById('prog');
@@ -109,7 +123,10 @@
   };
 
   btn.addEventListener('click', () => { audio.paused ? audio.play() : audio.pause(); });
-  audio.addEventListener('play',  () => btn.textContent = '⏸');
+  audio.addEventListener('play',  () => {
+    btn.textContent = '⏸';
+    if (!jaContouPlay) { jaContouPlay = true; registrar('play-audio', 'Play do áudio'); }
+  });
   audio.addEventListener('pause', () => btn.textContent = '▶');
   audio.addEventListener('ended', () => { btn.textContent = '▶'; prog.value = 0; });
   audio.addEventListener('loadedmetadata', () => total.textContent = fmt(audio.duration));
